@@ -582,6 +582,31 @@ json server_chat_convert_anthropic_to_oai(const json & body) {
         }
     }
 
+    // Handle Anthropic-specific output_config (Claude 4.7): forward `effort` to
+    // the chat template's `reasoning_effort`. Without this the field is dropped
+    // and every effort level behaves identically at the template's default.
+    //
+    // Passed through verbatim. Levels this fleet's templates do not define are
+    // rejected rather than remapped -- see the patch header for why silently
+    // clamping them to `max` is the worse failure.
+    // A caller-supplied chat_template_kwargs.reasoning_effort takes precedence.
+    if (body.contains("output_config")) {
+        json output_config = json_value(body, "output_config", json::object());
+        std::string effort = json_value(output_config, "effort", std::string());
+        if (!effort.empty()) {
+            // validation happens centrally at the pre-template choke point, driven by
+            // --reasoning-effort-levels; this converter only maps the field across
+            json ctk = json_value(oai_body, "chat_template_kwargs", json::object());
+            if (!ctk.is_object()) {
+                ctk = json::object();
+            }
+            if (!ctk.contains("reasoning_effort")) {
+                ctk["reasoning_effort"] = effort;
+                oai_body["chat_template_kwargs"] = ctk;
+            }
+        }
+    }
+
     // Handle Anthropic-specific thinking param
     if (body.contains("thinking")) {
         json thinking = json_value(body, "thinking", json::object());
