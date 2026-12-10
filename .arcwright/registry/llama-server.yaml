@@ -7,7 +7,12 @@ build:
   # artifact runs outside its build tree, so no libllama/libggml beside it), -j 6 (the guest has 16 GiB; nvcc jobs are
   # memory-heavy), -G Ninja. sm_120 only: every fleet GPU is an RTX PRO 6000 Blackwell. Needs at run time: CUDA 13's
   # libcudart, libcublas, libcublasLt, the driver's libcuda.so.1, and libssl/libcrypto 3.
-  command: cmake -B build -G Ninja -DGGML_CUDA=ON -DLLAMA_OPENSSL=ON -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc -DCMAKE_CUDA_ARCHITECTURES=120 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF && cmake --build build -j 6 --target llama-server
+  # LLAMA_BUILD_NUMBER/COMMIT: Arcwright builds a `git archive` (no .git), so the build number came out 0, the web UI
+  # for "b0" 404'd, the build fell back to "latest" UI, and llama-ui-embed failed (jobs 3701d960, 072532a0). 10711 is
+  # the nearest upstream release under 949f7efb (`git describe --tags --match 'b*'`); it also fixes `--version`.
+  # Move both with the base commit. The UI still comes from the ggml-org/llama-ui bucket at build time (sha256 from
+  # the bucket); vendoring dist/ would make the build hermetic.
+  command: cmake -B build -G Ninja -DGGML_CUDA=ON -DLLAMA_OPENSSL=ON -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc -DCMAKE_CUDA_ARCHITECTURES=120 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_BUILD_NUMBER=10711 -DLLAMA_BUILD_COMMIT=949f7efb && cmake --build build -j 6 --target llama-server
   outputs: [build/bin/llama-server]
 dependencies: []
 tags: []
