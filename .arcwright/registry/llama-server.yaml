@@ -1,0 +1,13 @@
+id: llama-server
+path: .
+language: cpp
+build:
+  profile: cuda-amd64
+  # The llamacpp role's own cmake (roles/llamacpp/tasks/install.yml) with three changes: BUILD_SHARED_LIBS=OFF (the
+  # artifact runs outside its build tree, so no libllama/libggml beside it), -j 6 (the guest has 16 GiB; nvcc jobs are
+  # memory-heavy), -G Ninja. sm_120 only: every fleet GPU is an RTX PRO 6000 Blackwell. Needs at run time: CUDA 13's
+  # libcudart, libcublas, libcublasLt, the driver's libcuda.so.1, and libssl/libcrypto 3.
+  command: cmake -B build -G Ninja -DGGML_CUDA=ON -DLLAMA_OPENSSL=ON -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc -DCMAKE_CUDA_ARCHITECTURES=120 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF && cmake --build build -j 6 --target llama-server
+  outputs: [build/bin/llama-server]
+dependencies: []
+tags: []

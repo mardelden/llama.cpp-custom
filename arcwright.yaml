@@ -1,0 +1,9 @@
+# Deploy-team's llama.cpp builds through Arcwright (Arcwright plan 012, proxmox plan 188).
+# Targets build on the coordinator's cuda-amd64 builder: `arcwright describe` -> command_builders.
+# Branch fleet/llama-server = unslothai glm5next/upstream at the commit the llamacpp role serves (949f7efb) + the
+# fleet patches from proxmox roles/llamacpp/files/patches/ + these two files. master stays a clean upstream mirror.
+workspace_name: llama-cpp
+registry_dir: .arcwright/registry
+build:
+  timeout_secs: 7200
+  concurrency: 1
